@@ -36,5 +36,25 @@
   "resultados_por_busca": 50,
   "limite_shorts_s": 180,
   "outlier_min": 2.0,
-  "traduzir_para": "pt"
+  "traduzir_para": "pt",
+  "nicho_min_inscritos": 200,
+  "nicho_min_views": 500,
+  "nicho_excluir": [
+    "ragnarok origin",
+    "origin classic",
+    "ragnarok x",
+    "ragnarok m",
+    "ragnarok mobile",
+    "zero global",
+    "rooc",
+    "roo classic",
+    "ragnarok 3",
+    "openkore",
+    "bot",
+    "uaro",
+    "ragnarok crush",
+    "rebirth",
+    "ragnarok idle",
+    "ragnarok v"
+  ]
 }

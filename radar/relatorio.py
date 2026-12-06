@@ -17,6 +17,7 @@ def gerar(db, cfg, caminho):
         "concorrentes": conc,
         "canais": a.canais(),
         "nicho": nicho,
+        "nicho_ocultos": dict(a.nicho_ocultos),
         "palavras": a.palavras(),
         "padroes_nicho": a.padroes(list({l["id"]: l for l in nicho + conc}.values())),
     }
@@ -115,7 +116,7 @@ const colVideo=[
  {t:'Views/h',k:'vel',num:1,f:l=>`<span title="${l.vel_fonte==='recente'?'Entre as duas últimas coletas':'Média desde a publicação'}">${fmtN(l.vel)}${l.vel_fonte==='recente'?' ⚡':''}</span>`},
  {t:'Engaj.',k:'engaj',num:1,f:l=>l.engaj.toFixed(1).replace('.',',')+'%'},
  {t:'Formato',k:'formato',f:l=>`${badge(l)}<div class="canal">${dur(l.duracao)}</div>`},
- {t:'Publicado',k:'publicado',f:l=>`${l.publicado.split('-').reverse().join('/')}<div class="canal">${l.idade_d} dias</div>`},
+ {t:'Publicado',k:'publicado',f:l=>`${l.publicado.split('-').reverse().join('/')}<div class="canal">${String(l.idade_d).replace('.',',')} dias</div>`},
 ];
 let fmtSel=(()=>{try{return localStorage.getItem('radar-fmt')||''}catch(e){return''}})();
 function filtros(el,linhas,cb,extra=''){
@@ -143,7 +144,7 @@ function desenhar(){
   filtros(main.querySelector('#x'),D.meu,(el,ls)=>tabela(el,colVideo,ls,['publicado',true]))}
  if(aba==='concorrentes'){main.innerHTML=`<p class="dica">Vídeos dos concorrentes nos últimos 90 dias. Ordene por nota para ver o que funcionou acima do normal para cada canal.</p><div id="x"></div>`;
   filtros(main.querySelector('#x'),D.concorrentes,(el,ls)=>tabela(el,colVideo,ls,['nota',true]))}
- if(aba==='nicho'){main.innerHTML=`<p class="dica">Vídeos achados nas buscas do nicho, comparados com a média do próprio canal. Nota alta em canal pequeno = tema que o público quer, não fama do canal.</p><div id="x"></div>`;
+ if(aba==='nicho'){main.innerHTML=`<p class="dica">Vídeos achados nas buscas do nicho, comparados com a média do próprio canal. Nota alta em canal pequeno = tema que o público quer, não fama do canal.${Object.keys(D.nicho_ocultos||{}).length?` <br>Ocultos: ${Object.entries(D.nicho_ocultos).map(([k,n])=>n+' '+k).join(' · ')} (ajuste em nicho_excluir / nicho_min_* no config.json).`:''}</p><div id="x"></div>`;
   const cols=[...colVideo];cols.splice(2,0,{t:'Busca',k:'termos',f:l=>`<span class="canal">${esc(l.termos)}</span>`});
   filtros(main.querySelector('#x'),D.nicho,(el,ls)=>tabela(el,cols,ls,['nota',true]))}
  if(aba==='canais'){main.innerHTML=`<p class="dica">Ritmo e tamanho dos canais acompanhados. Mediana = views que um vídeo típico do canal faz.</p><div id="t"></div>`;

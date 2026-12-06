@@ -32,11 +32,28 @@ def _norm(txt):
     return "".join(c for c in txt if not unicodedata.combining(c))
 
 
+_PT_ES = set("de do da dos das que nao com para pra uma um os as no na em e como mais vale pena voce meu minha "
+             "del la el los las con es por tu mi muy pero esto esta nuevo nueva mejor melhor guia".split())
+_EN = set("the and to of how for with your you is my this what best tips beginner fast new top all from "
+          "farming leveling settings server setup update event week".split())
+
+
+def idioma_titulo(titulo):
+    """Palpite barato: 'en' quando o título tem claramente mais palavras de inglês que de português/espanhol."""
+    pal = re.findall(r"[a-z]+", _norm(titulo))
+    en, pt = sum(p in _EN for p in pal), sum(p in _PT_ES for p in pal)
+    return "en" if en >= 2 and en > pt else "pt/es"
+
+
 class Analise:
     def __init__(self, db, cfg):
         self.db = db
         self.lim_short = cfg.get("limite_shorts_s", 180)
         self.outlier_min = cfg.get("outlier_min", 2.0)
+        self.min_inscritos = cfg.get("nicho_min_inscritos", 200)
+        self.min_views = cfg.get("nicho_min_views", 500)
+        self.excluir = cfg.get("nicho_excluir", [])
+        self.nicho_ocultos = Counter()
         self.agora = datetime.now(timezone.utc)
         self._medianas = {}
 
@@ -112,14 +129,30 @@ class Analise:
         return [self.linha(v) for v in self.db.con.execute(sql + " ORDER BY v.publicado DESC", params)]
 
     def videos_nicho(self):
+        """Vídeos das buscas, já sem o ruído: canais minúsculos (média de 5 views = nota 100x falsa),
+        vídeos em inglês ou outro alfabeto e outros jogos (Ragnarok Origin, X, Zero Global...)."""
         sql = """SELECT v.*, GROUP_CONCAT(n.termo, ' | ') AS termos FROM nicho n JOIN videos v ON v.id = n.video_id
                  GROUP BY v.id ORDER BY v.views DESC"""
-        linhas = []
+        linhas, self.nicho_ocultos = [], Counter()
         for v in self.db.con.execute(sql):
             l = self.linha(v)
             l["termos"] = v["termos"]
-            linhas.append(l)
+            motivo = self.motivo_ocultar(l)
+            if motivo:
+                self.nicho_ocultos[motivo] += 1
+            else:
+                linhas.append(l)
         return linhas
+
+    def motivo_ocultar(self, l):
+        t = _norm(l["titulo"])
+        if any(re.search(r"\b" + re.escape(_norm(x)) + r"\b", t) for x in self.excluir):
+            return "outro jogo"
+        if l["estrangeiro"] or idioma_titulo(l["titulo"]) == "en":
+            return "outro idioma"
+        if (l["inscritos"] or 0) < self.min_inscritos or l["views"] < self.min_views:
+            return "canal ou vídeo pequeno demais"
+        return None
 
     def canais(self):
         trinta = (self.agora - timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
