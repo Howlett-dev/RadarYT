@@ -1,0 +1,55 @@
+RADAR YT — versão própria das funções principais do vidIQ
+==========================================================
+
+O QUE FAZ
+- Nota de outlier: views do vídeo ÷ views típicas (mediana) do canal no MESMO formato
+  (Short x longo). 2x = o dobro do normal. Vídeos com menos de 48h aparecem como "novo".
+- Views por hora: medida entre duas coletas (⚡). Rode o radar todo dia para ver o que está
+  acelerando AGORA nos concorrentes.
+- Concorrentes: últimos 50 vídeos de cada um, ritmo de postagem (longos/Shorts em 30 dias),
+  dia e hora em que mais postam (horário de Brasília).
+- Outliers do nicho: busca os vídeos mais vistos dos últimos 30 dias para cada termo e
+  compara cada um com a média do PRÓPRIO canal, então canal pequeno que estourou aparece.
+- Palavras-chave: autocomplete do YouTube (o que o público digita de verdade), grátis.
+  Com --analisar N mede demanda (views do top 20) x concorrência (tamanho dos canais).
+- O que estoura: palavras de título e tags que mais se repetem nos outliers.
+- Tags de qualquer vídeo.
+
+O QUE NÃO DÁ PARA COPIAR
+- O "volume de busca" do vidIQ. O YouTube não dá esse número; o Radar usa o autocomplete
+  e as views do top 20 como aproximação.
+
+PRIMEIRO USO (uma vez só, ~5 min)
+1. Entre em https://console.cloud.google.com e crie um projeto (qualquer nome).
+2. Menu "APIs e serviços" > "Biblioteca" > procure "YouTube Data API v3" > Ativar.
+3. "APIs e serviços" > "Credenciais" > "Criar credenciais" > "Chave de API".
+   (Recomendado: em "Restringir chave", limite à YouTube Data API v3.)
+4. Dê dois cliques em configurar-chave.bat e cole a chave.
+5. Abra config.json e preencha:
+     "meu_canal": "@seuhandle",
+     "concorrentes": ["@canal1", "@canal2", ...]
+   Aceita @handle, link do canal ou ID UC....
+
+DIA A DIA
+- Dois cliques em Radar.bat (menu), ou pelo terminal:
+    python radar.py tudo
+    python radar.py coletar
+    python radar.py nicho "ragnarok online shura"
+    python radar.py palavras "ragnarok latam" --analisar 5
+    python radar.py tags https://youtu.be/XXXXXXXXXXX
+- O painel fica em dados\painel.html.
+
+COTA (grátis: 10.000 unidades/dia, zera ~5h da manhã de Brasília)
+- coletar: ~3 por canal (10 concorrentes ≈ 30)
+- nicho: ~100 por termo + 2 por canal novo encontrado (4 termos ≈ 600 na 1ª vez, depois menos)
+- palavras: 0 (só autocomplete); cada --analisar ≈ 102
+- tags: 1
+O comando "tudo" pula o nicho se for estourar a cota do dia.
+
+ARQUIVOS
+- radar.py ............ comando principal
+- radar\ .............. código (api, banco, coleta, análise, painel)
+- config.json ......... seus canais, termos e ajustes
+- chave.txt ........... sua chave (não compartilhe)
+- dados\radar.db ...... histórico (é ele que permite medir a velocidade)
+- testes\teste_offline.py  teste com dados simulados: python testes\teste_offline.py

@@ -1,0 +1,40 @@
+{
+  "meu_canal": "@TezoniJoga",
+  "concorrentes": [
+    "@Ragnaloli",
+    "@Asbrun",
+    "@rohko01",
+    "@CaimRagnarok",
+    "@estudoarcano",
+    "@IceZone2025",
+    "@SobrevivendoemMidgard",
+    "@canaldoplaystation",
+    "@psy_true_amigao",
+    "@Geovaneon",
+    "@iskyluh",
+    "@ZeroLootMMO",
+    "@CabanadoSentinela",
+    "@GomGom2Q"
+  ],
+  "termos_nicho": [
+    "ragnarok online latam",
+    "ragnarok latam",
+    "ragnarok online build",
+    "ragnarok online farm zeny"
+  ],
+  "sementes_palavras": [
+    "ragnarok latam",
+    "ragnarok online"
+  ],
+  "regiao": "BR",
+  "idioma": "pt",
+  "idioma_autocomplete": "pt-BR",
+  "dias_nicho": 30,
+  "dias_concorrentes": 90,
+  "videos_por_canal": 50,
+  "videos_base_nicho": 30,
+  "resultados_por_busca": 50,
+  "limite_shorts_s": 180,
+  "outlier_min": 2.0,
+  "traduzir_para": "pt"
+}
