@@ -5,6 +5,12 @@ on:
     - cron: "15 9 * * *"    # 6h15 de Brasília (logo depois da cota zerar): coleta completa
     - cron: "15 21 * * *"   # 18h15: só os canais, para medir a velocidade (views/hora)
   workflow_dispatch:         # botão "Run workflow" para rodar na hora
+    inputs:
+      modo:
+        description: "tudo = coleta completa | canais = só canais | painel = só republicar (não gasta cota)"
+        type: choice
+        options: [tudo, canais, painel]
+        default: tudo
 
 permissions:
   contents: write   # salvar o histórico (dados/radar.db) no repositório
@@ -16,11 +22,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  radar:
+  coletar:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -31,13 +34,15 @@ jobs:
       - name: Coletar
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          MODO: ${{ github.event.schedule == '15 21 * * *' && 'canais' || inputs.modo || 'tudo' }}
         run: |
-          if [ "${{ github.event.schedule }}" = "15 21 * * *" ]; then
-            python radar.py coletar --sem-abrir
-          else
-            python radar.py tudo --sem-abrir
-            python radar.py palavras --sem-abrir
-          fi
+          echo "Modo: $MODO"
+          case "$MODO" in
+            canais) python radar.py coletar --sem-abrir ;;
+            painel) python radar.py painel --sem-abrir ;;
+            *)      python radar.py tudo --sem-abrir
+                    python radar.py palavras --sem-abrir ;;
+          esac
 
       - name: Guardar histórico
         run: |
@@ -59,5 +64,13 @@ jobs:
         with:
           path: site
 
+  # Separado da coleta: se a publicação falhar, "Re-run failed jobs" só republica, sem gastar cota.
+  publicar:
+    needs: coletar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
