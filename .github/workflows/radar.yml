@@ -59,6 +59,7 @@ jobs:
         run: |
           mkdir -p site
           cp dados/painel.html site/index.html
+          cp dados/resumo.md dados/dados.json site/
 
       - uses: actions/upload-pages-artifact@v3
         with:

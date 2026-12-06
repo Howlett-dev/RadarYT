@@ -24,6 +24,8 @@ def gerar(db, cfg, caminho):
     js = json.dumps(dados, ensure_ascii=False).replace("</", "<\\/")
     with open(caminho, "w", encoding="utf-8") as f:
         f.write(MODELO.replace("/*DADOS*/null", js))
+    from . import resumo
+    resumo.gerar(db, cfg, caminho.parent, dados)  # resumo.md + dados.json ao lado do painel
     return dados
 
 

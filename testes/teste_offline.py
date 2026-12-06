@@ -122,6 +122,10 @@ def main():
     dados = relatorio.gerar(db, cfg, tmp / "painel.html")
     html = (tmp / "painel.html").read_text(encoding="utf-8")
     assert "/*DADOS*/null" not in html and "Radar YT" in html
+    md = (tmp / "resumo.md").read_text(encoding="utf-8")
+    assert "## Meu canal" in md and "ABSURDO" in md and "Guia do Arcebispo" in md, md[:500]
+    import json as _j
+    assert _j.loads((tmp / "dados.json").read_text(encoding="utf-8"))["temas_base"]["videos"] > 0
     print(f"OK — {len(dados['meu'])} meus, {len(dados['concorrentes'])} concorrentes, "
           f"{len(dados['nicho'])} nicho, {len(dados['canais'])} canais, cota simulada {yt.gasto}")
     print(f"Outlier plantado: nota {plantado['nota']}x | painel: {tmp / 'painel.html'}")
